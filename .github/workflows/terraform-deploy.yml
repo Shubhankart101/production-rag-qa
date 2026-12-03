@@ -1,0 +1,92 @@
+name: terraform-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev, prod]
+        default: dev
+      action:
+        description: plan only, or plan and apply
+        type: choice
+        options: [plan, apply]
+        default: plan
+      deploy_app:
+        description: Create the container app (requires an image already in ACR)
+        type: boolean
+        default: false
+      container_image:
+        description: Full image reference, for example myacr.azurecr.io/rag-qa:abc123
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-${{ inputs.environment }}
+  cancel-in-progress: false
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_deploy_app: ${{ inputs.deploy_app }}
+  TF_VAR_container_image: ${{ inputs.container_image }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}-plan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Init
+        working-directory: infra
+        run: terraform init -input=false -backend-config=envs/${{ inputs.environment }}.backend.hcl
+      - name: Plan
+        working-directory: infra
+        run: terraform plan -input=false -lock-timeout=10m -var-file=envs/${{ inputs.environment }}.tfvars -out=tfplan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ inputs.environment }}
+          path: infra/tfplan
+          retention-days: 3
+
+  apply:
+    # The environment's required reviewers act as the manual approval gate.
+    if: inputs.action == 'apply'
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ inputs.environment }}
+          path: infra
+      - name: Init
+        working-directory: infra
+        run: terraform init -input=false -backend-config=envs/${{ inputs.environment }}.backend.hcl
+      - name: Apply reviewed plan
+        working-directory: infra
+        run: terraform apply -input=false -lock-timeout=10m tfplan

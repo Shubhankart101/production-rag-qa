@@ -1,0 +1,60 @@
+name: RAG Eval & Permission Safety CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Cache HuggingFace models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-${{ hashFiles('requirements.txt') }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify dataset generation and run unit/integration tests
+        run: |
+          pytest -v
+
+      - name: Run full RAG eval suite and enforce quality + zero-leak gates
+        run: |
+          python evals/run_evals.py --docs data/documents --dataset evals/eval_dataset.json --thresholds evals/thresholds.json --strict
+
+      - name: Publish eval metrics to GitHub Step Summary
+        if: always()
+        run: |
+          if [ -f evals/results/metrics_summary.md ]; then
+            cat evals/results/metrics_summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload evaluation report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: |
+            evals/results/latest_run.json
+            evals/results/metrics_summary.md

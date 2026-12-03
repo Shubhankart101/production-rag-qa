@@ -1,0 +1,81 @@
+name: app-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.py"
+      - "requirements.txt"
+      - "Dockerfile"
+      - "data/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: app-deploy-${{ inputs.environment || 'dev' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q
+      - name: Strict eval gate
+        run: python evals/run_evals.py --strict
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'dev' }}
+    env:
+      ENV_NAME: ${{ inputs.environment || 'dev' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Resolve resources
+        run: |
+          RG="rg-ragqa-${ENV_NAME}"
+          ACR=$(az acr list -g "$RG" --query "[0].name" -o tsv)
+          APP="ragqa-${ENV_NAME}-api"
+          test -n "$ACR" || { echo "ACR not found in $RG; apply infra first"; exit 1; }
+          echo "RG=$RG" >> "$GITHUB_ENV"
+          echo "ACR=$ACR" >> "$GITHUB_ENV"
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          echo "IMAGE=$ACR.azurecr.io/rag-qa:${GITHUB_SHA}" >> "$GITHUB_ENV"
+      - name: Build and push image in ACR
+        run: az acr build --registry "$ACR" --image "rag-qa:${GITHUB_SHA}" --file Dockerfile .
+      - name: Roll out new revision
+        run: |
+          if az containerapp show -g "$RG" -n "$APP" >/dev/null 2>&1; then
+            az containerapp update -g "$RG" -n "$APP" --image "$IMAGE"
+          else
+            echo "::notice::Container app does not exist yet. Run terraform-deploy with deploy_app=true and container_image=$IMAGE"
+          fi
+      - name: Smoke test
+        run: |
+          FQDN=$(az containerapp show -g "$RG" -n "$APP" --query properties.configuration.ingress.fqdn -o tsv 2>/dev/null || true)
+          if [ -z "$FQDN" ]; then echo "skipping smoke test"; exit 0; fi
+          for i in $(seq 1 30); do
+            if curl -fsS "https://$FQDN/healthz" >/dev/null; then echo "healthy"; exit 0; fi
+            sleep 10
+          done
+          echo "service did not become healthy"; exit 1

@@ -1,0 +1,11 @@
+environment              = "dev"
+location                 = "eastus2"
+network_default_action   = "Allow"
+acr_sku                  = "Basic"
+storage_replication_type = "LRS"
+log_retention_days       = 30
+cpu                      = 1.0
+memory                   = "2Gi"
+min_replicas             = 1
+max_replicas             = 2
+ingress_external         = true

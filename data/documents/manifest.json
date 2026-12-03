@@ -1,0 +1,374 @@
+[
+  {
+    "doc_id": "hr_travel_policy",
+    "filename": "hr_travel_policy.md",
+    "title": "Travel and Expense Policy",
+    "department": "HR",
+    "last_updated": "2026-09-15",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "hr_intern_handbook",
+    "filename": "hr_intern_handbook.md",
+    "title": "Internship Program Handbook",
+    "department": "HR",
+    "last_updated": "2026-08-01",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "hr_pto_benefits",
+    "filename": "hr_pto_benefits.docx",
+    "title": "Paid Time Off and Benefits Guide",
+    "department": "HR",
+    "last_updated": "2026-10-01",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "hr_comp_bands",
+    "filename": "hr_comp_bands.pdf",
+    "title": "2026 Compensation Bands and Equity Matrix",
+    "department": "HR",
+    "last_updated": "2026-10-10",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "hr",
+      "finance",
+      "finance_manager",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "hr_exec_succession",
+    "filename": "hr_exec_succession.txt",
+    "title": "Executive Succession and Retention Memo",
+    "department": "HR",
+    "last_updated": "2026-11-05"
+  },
+  {
+    "doc_id": "fin_q3_revenue_report",
+    "filename": "fin_q3_revenue_report.pdf",
+    "title": "Q3 2026 Revenue and Margin Report",
+    "department": "Finance",
+    "last_updated": "2026-10-20",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "finance",
+      "finance_manager",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "fin_procurement_sop",
+    "filename": "fin_procurement_sop.md",
+    "title": "Procurement and Vendor Approval Policy",
+    "department": "Finance",
+    "last_updated": "2026-07-12",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "fin_2027_budget_plan",
+    "filename": "fin_2027_budget_plan.docx",
+    "title": "FY 2027 Departmental Budget Forecast",
+    "department": "Finance",
+    "last_updated": "2026-11-12",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "finance_manager",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "fin_audit_controls",
+    "filename": "fin_audit_controls.md",
+    "title": "SOX Financial Controls and Revenue Recognition",
+    "department": "Finance",
+    "last_updated": "2026-09-01",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "finance",
+      "finance_manager",
+      "legal",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "fin_corporate_card_guide",
+    "filename": "fin_corporate_card_guide.txt",
+    "title": "Corporate Credit Card Usage Guidelines",
+    "department": "Finance",
+    "last_updated": "2026-06-18",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "eng_incident_runbook",
+    "filename": "eng_incident_runbook.md",
+    "title": "Production Incident Response Runbook",
+    "department": "Engineering",
+    "last_updated": "2026-10-28",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "engineer",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "eng_deployment_guide",
+    "filename": "eng_deployment_guide.docx",
+    "title": "CI/CD Deployment and Release Standards",
+    "department": "Engineering",
+    "last_updated": "2026-09-22",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "engineer",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "eng_architecture_overview",
+    "filename": "eng_architecture_overview.pdf",
+    "title": "Platform Microservices Architecture Overview",
+    "department": "Engineering",
+    "last_updated": "2026-08-19",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "eng_oncall_compensation",
+    "filename": "eng_oncall_compensation.txt",
+    "title": "On-Call Rotation and Stipend Policy",
+    "department": "Engineering",
+    "last_updated": "2026-07-30",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "eng_zero_day_postmortem",
+    "filename": "eng_zero_day_postmortem.md",
+    "title": "2026 Auth Gateway Vulnerability Postmortem",
+    "department": "Engineering",
+    "last_updated": "2026-11-18",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "engineer",
+      "it",
+      "legal",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "legal_nda_playbook",
+    "filename": "legal_nda_playbook.docx",
+    "title": "Mutual NDA Review Playbook",
+    "department": "Legal",
+    "last_updated": "2026-08-11",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "legal_data_retention",
+    "filename": "legal_data_retention.pdf",
+    "title": "Global Data Retention and Deletion Schedule",
+    "department": "Legal",
+    "last_updated": "2026-09-05",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "legal_ma_project_aurora",
+    "filename": "legal_ma_project_aurora.pdf",
+    "title": "Project Aurora Acquisition Due Diligence Brief",
+    "department": "Legal",
+    "last_updated": "2026-11-20",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "legal",
+      "finance_manager",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "legal_ai_acceptable_use",
+    "filename": "legal_ai_acceptable_use.md",
+    "title": "Generative AI Acceptable Use Policy",
+    "department": "Legal",
+    "last_updated": "2026-10-02",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "legal_litigation_hold",
+    "filename": "legal_litigation_hold.txt",
+    "title": "Active Litigation Hold Notice - Case 2026-CV-419",
+    "department": "Legal",
+    "last_updated": "2026-11-10",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "legal",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "it_security_access_policy",
+    "filename": "it_security_access_policy.md",
+    "title": "Identity, MFA and Endpoint Security Policy",
+    "department": "IT",
+    "last_updated": "2026-09-30",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "it_laptop_hardware_guide",
+    "filename": "it_laptop_hardware_guide.docx",
+    "title": "Employee Hardware Provisioning and Refresh Guide",
+    "department": "IT",
+    "last_updated": "2026-08-25",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "it_soc2_controls",
+    "filename": "it_soc2_controls.pdf",
+    "title": "SOC 2 Type II Audit Controls Matrix",
+    "department": "IT",
+    "last_updated": "2026-10-14",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "it",
+      "engineer",
+      "legal",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "it_backup_dr_plan",
+    "filename": "it_backup_dr_plan.md",
+    "title": "Disaster Recovery and Backup Runbook",
+    "department": "IT",
+    "last_updated": "2026-11-01",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "it",
+      "engineer",
+      "exec"
+    ]
+  }
+]

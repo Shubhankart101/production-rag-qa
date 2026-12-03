@@ -1,0 +1,9 @@
+{
+  "recall_at_k": 0.90,
+  "mrr": 0.85,
+  "answer_correctness": 0.95,
+  "citation_accuracy": 0.98,
+  "faithfulness": 0.95,
+  "permission_leak_rate": 0.0,
+  "max_p95_total_ms": 2000.0
+}

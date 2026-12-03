@@ -1,0 +1,12 @@
+Active Litigation Hold Notice - Case 2026-CV-419
+================================================
+
+Preservation Directive
+----------------------
+
+Under Litigation Hold Case 2026-CV-419, all Slack messages, emails, and CRM notes from the Enterprise West sales team dated January 1 through September 30, 2026 are locked under legal preservation.
+
+Custodian Obligations
+---------------------
+
+Auto-deletion policies are suspended for listed custodians. Questions must be directed exclusively to counsel@acme.internal.

@@ -1,0 +1,12 @@
+On-Call Rotation and Stipend Policy
+===================================
+
+On-Call Stipend and Comp Time
+-----------------------------
+
+Primary on-call engineers receive a weekly stipend of $450 per 7-day rotation shift. Covering a designated public holiday grants 1 floating compensatory day off.
+
+Rotation Health Rules
+---------------------
+
+Every production rotation must include at least 6 qualified engineers, and no engineer may serve more than 2 consecutive weeks on-call.
