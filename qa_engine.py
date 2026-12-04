@@ -99,6 +99,22 @@ def _extract_candidate_units(chunk: RetrievedChunk) -> list[str]:
             if clean:
                 units.append(clean)
 
+    # Newer pypdf releases keep a whole table row on one line, so the header
+    # line is the only place the column names live; keep it with each row.
+    row_header = ""
+    for idx, line in enumerate(lines[:-1]):
+        nxt = lines[idx + 1]
+        if (
+            _is_pdf_table_line(nxt)
+            and PDF_TABLE_ROW_ID_RE.fullmatch(nxt.split()[0])
+            and not _is_pdf_table_line(line)
+            and not re.search(r"\d", line)
+            and len(line.split()) >= 3
+            and not line.endswith((".", "!", "?"))
+        ):
+            row_header = line
+            break
+
     for line in lines:
         if line.startswith("|") and line.endswith("|"):
             flush_prose()
@@ -113,7 +129,10 @@ def _extract_candidate_units(chunk: RetrievedChunk) -> list[str]:
                     units.append("; ".join(pairs) + ".")
         elif _is_pdf_table_line(line):
             flush_prose()
-            units.append(line if line.endswith(".") else f"{line}.")
+            row = line if line.endswith(".") else f"{line}."
+            if row_header and PDF_TABLE_ROW_ID_RE.fullmatch(line.split()[0]):
+                row = f"{row} (Columns: {row_header})"
+            units.append(row)
         else:
             table_headers = None
             prose_lines.append(line)

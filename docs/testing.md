@@ -1,6 +1,6 @@
 # Testing
 
-**266 tests** across 8 files. All run offline: the embedding model is cached locally and no Azure access or API keys are needed.
+**267 tests** across 8 files. All run offline: the embedding model is cached locally and no Azure access or API keys are needed.
 
 ```powershell
 python -m pytest                            # everything
@@ -16,7 +16,7 @@ python evals/run_evals.py --strict          # quality + zero-leak gate (separate
 | [test_fs_tools.py](../tests/test_fs_tools.py) | Parsing and path safety | traversal blocked (relative, nested, absolute); frontmatter edge cases; manifest overrides frontmatter; real corpus loads all formats with unique IDs |
 | [test_chunking_and_access.py](../tests/test_chunking_and_access.py) | Chunking, access metadata, tokenizer | six fail-closed metadata cases; heading paths; tables never split; oversized tables keep headers and lose no rows; BM25 keeps `SEV-1` |
 | [test_retrieval.py](../tests/test_retrieval.py) | Retrieval and RBAC on the real corpus | every role x query x mode returns only allowed chunks; malformed roles get nothing; restricted docs invisible; semantic vs keyword strengths; idempotent re-ingest |
-| [test_qa_engine.py](../tests/test_qa_engine.py) | Answers, refusal, traces, LLM injection | citation markers match citations; table lookup from PDF; unanswerable refused; deterministic output; traces on disk and reloadable; LLM output without valid markers refused; LLM never called when nothing is authorised |
+| [test_qa_engine.py](../tests/test_qa_engine.py) | Answers, refusal, traces, LLM injection | citation markers match citations; table lookup from PDF; single-line PDF rows keep their column header (pypdf 7 style); unanswerable refused; deterministic output; traces on disk and reloadable; LLM output without valid markers refused; LLM never called when nothing is authorised |
 | [test_evals_metrics.py](../tests/test_evals_metrics.py) | Eval harness | percentile maths; each metric gates; any leak fails; each leak channel detected; dataset and thresholds integrity |
 | [test_api.py](../tests/test_api.py) | HTTP contract | lazy single engine build; payload validation (7 invalid cases); API key; trace endpoint off by default; malformed trace IDs never reach the filesystem |
 | [test_infra_static.py](../tests/test_infra_static.py) | Terraform, workflows, Dockerfile | see below |

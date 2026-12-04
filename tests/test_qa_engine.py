@@ -60,6 +60,17 @@ class TestCandidateUnits:
     def test_empty_excerpt_has_no_units(self) -> None:
         assert [u for u in _extract_candidate_units(make_chunk("")) if u.strip()] == []
 
+    def test_single_line_pdf_rows_keep_column_header(self) -> None:
+        chunk = make_chunk(
+            "Level Role Title Base Salary Range Midpoint Target Bonus\n"
+            "L4 Senior Engineer $148,000 - $182,000 $165,000 15%\n"
+            "L5 Staff Engineer $185,000 - $225,000 $205,000 20%"
+        )
+        units = _extract_candidate_units(chunk)
+        l4 = next(u for u in units if u.startswith("L4"))
+        assert "$165,000" in l4 and "Midpoint" in l4
+        assert "$205,000" not in l4
+
 
 class TestIdentifiers:
     def test_extracts_quarters_levels_and_severities(self) -> None:

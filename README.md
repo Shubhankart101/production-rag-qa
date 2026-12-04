@@ -10,7 +10,7 @@ A production-grade, permission-aware Retrieval-Augmented Generation (RAG) Q&A sy
 - FastAPI service and Docker image
 - Modular Terraform for Azure (Container Apps, ACR, Key Vault, Storage, Log Analytics, alerts)
 - GitHub Actions: eval gate, Terraform CI/plan/apply with approvals, app build and rollout via OIDC
-- 266 automated tests plus a 34-question evaluation suite
+- 267 automated tests plus a 34-question evaluation suite
 
 ## Documentation
 
@@ -61,7 +61,7 @@ production-rag-qa/
 ├── scripts/
 │   ├── generate_dataset.py         # Reproducible 24-document corporate corpus generator
 │   └── build_notebook.py           # Reproducible notebook builder
-├── tests/                          # 266 tests: fs_tools, chunking/access, retrieval, qa_engine,
+├── tests/                          # 267 tests: fs_tools, chunking/access, retrieval, qa_engine,
 │                                   #   evals, api, infra static checks, original end-to-end suite
 ├── fs_tools.py                     # Safe filesystem document discovery and format-aware parsers
 ├── rag_pipeline.py                 # Part A: ingestion, structural chunking, metadata/RBAC, hybrid search
@@ -181,7 +181,7 @@ The two-phase apply exists because the app needs an image from the registry that
 
 ## Testing & CI Evaluation Suite
 
-Run all 266 tests (offline, no Azure or API keys needed):
+Run all 267 tests (offline, no Azure or API keys needed):
 
 ```bash
 pytest -v
