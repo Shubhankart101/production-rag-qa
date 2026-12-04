@@ -1,11 +1,12 @@
-"""Scripted demo for the 3-4 minute walkthrough video.
+"""Demo 1 - the happy path: everything works as designed.
 
-Run:  python demo.py            (interactive: press Enter between scenes)
-      python demo.py --auto     (no pauses, e.g. for CI or a quick check)
-      python demo.py --skip-eval  (skip the slower CI-gate scene)
+Run:  python demo1.py            (interactive: press Enter between scenes)
+      python demo1.py --auto     (no pauses, e.g. for CI or a quick check)
+      python demo1.py --skip-eval  (skip the slower CI-gate scene)
 
 Scenes: 1) RBAC contrast  2) cited answer + trace  3) hybrid vs keyword retrieval
         4) CI gate catching a chunking regression.
+See demo2.py for the matching failure scenarios.
 """
 
 from __future__ import annotations
@@ -42,10 +43,21 @@ def pause(auto: bool) -> None:
         input("\n[Enter] to continue... ")
 
 
+def index_is_current() -> bool:
+    """True when the persisted index covers exactly the documents listed in the manifest."""
+    store = INDEX_DIR / "company_docs_chunks.json"
+    manifest = DOCS_DIR / "manifest.json"
+    if not store.exists() or not manifest.exists():
+        return False
+    indexed = {c["doc_id"] for c in json.loads(store.read_text(encoding="utf-8"))}
+    expected = {m["doc_id"] for m in json.loads(manifest.read_text(encoding="utf-8"))}
+    return indexed == expected
+
+
 def ensure_index() -> RAGPipeline:
     pipeline = RAGPipeline(persist_dir=INDEX_DIR)
-    if not (INDEX_DIR / "chunks.json").exists() and not any(INDEX_DIR.glob("*.json")):
-        banner("Building index (first run)")
+    if not index_is_current():
+        banner("Building index (first run or corpus changed)")
         if not DOCS_DIR.is_dir():
             subprocess.run([sys.executable, str(ROOT / "scripts" / "generate_dataset.py")], check=True)
         stats = pipeline.ingest(DOCS_DIR)

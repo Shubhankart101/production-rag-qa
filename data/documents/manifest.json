@@ -370,5 +370,151 @@
       "engineer",
       "exec"
     ]
+  },
+  {
+    "doc_id": "hr_remote_work_policy",
+    "filename": "hr_remote_work_policy.md",
+    "title": "Remote Work Policy",
+    "department": "HR",
+    "last_updated": "2026-10-05",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "hr_parental_leave",
+    "filename": "hr_parental_leave.docx",
+    "title": "Parental Leave Policy",
+    "department": "HR",
+    "last_updated": "2026-08-20",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "hr_workforce_reduction_plan",
+    "filename": "hr_workforce_reduction_plan.txt",
+    "title": "Project Sparrow Workforce Reduction Plan",
+    "department": "HR",
+    "last_updated": "2026-11-12",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "hr",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "fin_expense_approval_matrix",
+    "filename": "fin_expense_approval_matrix.pdf",
+    "title": "Expense Approval Authority Matrix",
+    "department": "Finance",
+    "last_updated": "2026-09-30",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "finance",
+      "finance_manager",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "fin_vendor_payment_terms",
+    "filename": "fin_vendor_payment_terms.md",
+    "title": "Vendor Early-Payment Discounts and Onboarding",
+    "department": "Finance",
+    "last_updated": "2026-07-18",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "finance",
+      "finance_manager",
+      "legal",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "eng_api_rate_limits",
+    "filename": "eng_api_rate_limits.md",
+    "title": "Public API Rate Limits",
+    "department": "Engineering",
+    "last_updated": "2026-10-22",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "engineer",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "it_vendor_security_review",
+    "filename": "it_vendor_security_review.txt",
+    "title": "Vendor Security Review Standard",
+    "department": "IT",
+    "last_updated": "2026-09-09",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "it",
+      "engineer",
+      "legal",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "legal_ip_assignment_policy",
+    "filename": "legal_ip_assignment_policy.md",
+    "title": "Intellectual Property Assignment Policy",
+    "department": "Legal",
+    "last_updated": "2026-06-14",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
+  },
+  {
+    "doc_id": "exec_board_compensation",
+    "filename": "exec_board_compensation.txt",
+    "title": "Board Compensation Schedule 2027",
+    "department": "Executive",
+    "last_updated": "2026-11-20"
+  },
+  {
+    "doc_id": "pub_company_faq",
+    "filename": "pub_company_faq.md",
+    "title": "Company Facts for Press and Candidates",
+    "department": "Communications",
+    "last_updated": "2026-05-01",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "engineer",
+      "hr",
+      "finance",
+      "finance_manager",
+      "legal",
+      "it",
+      "exec"
+    ]
   }
 ]

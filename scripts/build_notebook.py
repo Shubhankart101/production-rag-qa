@@ -14,8 +14,8 @@ def build_notebook() -> Path:
     cells = [
         nbf.v4.new_markdown_cell(
             "# Production RAG Q&A — Experiments, Ablations & Failure Analysis\n\n"
-            "This notebook evaluates our permission-aware Production RAG Q&A system across the 24-document, "
-            "5-department corporate dataset (`PDF`, `DOCX`, `MD`, `TXT`) and the 34-question evaluation suite.\n\n"
+            "This notebook evaluates our permission-aware Production RAG Q&A system across the 34-document, "
+            "5-department corporate dataset (`PDF`, `DOCX`, `MD`, `TXT`) and the 55-question evaluation suite.\n\n"
             "### Covered Experiments\n"
             "1. **Experiment 1 — Chunking Ablation:** Structure-aware chunking (headings + intact tables + heading paths) vs. fixed-size sliding windows.\n"
             "2. **Experiment 2 — Retrieval Mode Ablation:** Semantic-only (ChromaDB) vs. Keyword-only (BM25) vs. Hybrid Search (Reciprocal Rank Fusion) on `Recall@5` & `MRR`.\n"

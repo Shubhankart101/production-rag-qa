@@ -10,7 +10,7 @@ A production-grade, permission-aware Retrieval-Augmented Generation (RAG) Q&A sy
 - FastAPI service and Docker image
 - Modular Terraform for Azure (Container Apps, ACR, Key Vault, Storage, Log Analytics, alerts)
 - GitHub Actions: eval gate, Terraform CI/plan/apply with approvals, app build and rollout via OIDC
-- 267 automated tests plus a 34-question evaluation suite
+- 278 automated tests plus a 55-question evaluation suite over 34 documents
 
 ## Documentation
 
@@ -27,7 +27,7 @@ A production-grade, permission-aware Retrieval-Augmented Generation (RAG) Q&A sy
 | Pipelines and OIDC setup | [docs/cicd.md](docs/cicd.md) |
 | First deploy, updates, rollback | [docs/deployment-runbook.md](docs/deployment-runbook.md) |
 | Test suites | [docs/testing.md](docs/testing.md) |
-| Demo script for the video | [docs/demo.md](docs/demo.md) |
+| Demo scripts for the video (`demo1.py`, `demo2.py`) | [docs/demo.md](docs/demo.md) |
 | Common problems | [docs/troubleshooting.md](docs/troubleshooting.md) |
 
 ---
@@ -48,21 +48,23 @@ production-rag-qa/
 │   └── modules/                    # networking, monitoring, storage, acr, keyvault, container_app, alerts
 ├── docs/                           # detailed documentation (see table above)
 ├── api.py                          # FastAPI service
-├── demo.py                         # Scripted demo for the walkthrough video
+├── demo1.py                        # Demo 1: happy path for the walkthrough video
+├── demo2.py                        # Demo 2: the same four use cases failing safely
 ├── Dockerfile  .dockerignore
-├── data/documents/                 # 24 corporate docs (PDF, DOCX, MD, TXT) + manifest.json
+├── data/documents/                 # 34 corporate docs (PDF, DOCX, MD, TXT) + manifest.json (the only data folder)
 ├── evals/
-│   ├── eval_dataset.json           # 34 eval questions (21 answerable, 8 permission traps, 5 unanswerable)
+│   ├── eval_dataset.json           # 55 eval questions (33 answerable, 14 permission traps, 8 unanswerable)
 │   ├── thresholds.json             # CI regression thresholds (0.0 permission leak rate required)
 │   ├── run_evals.py                # Evaluation runner + Markdown/JSON reporting
 │   └── results/                    # Generated eval artifacts (metrics_summary.md, traces/)
 ├── notebooks/
 │   └── experiments.ipynb           # Chunking, retrieval, reranking, and failure-analysis notebook
 ├── scripts/
-│   ├── generate_dataset.py         # Reproducible 24-document corporate corpus generator
+│   ├── generate_dataset.py         # Reproducible 34-document corpus generator
+│   ├── extra_corpus.py             # Definitions of the 10 additional documents
 │   └── build_notebook.py           # Reproducible notebook builder
-├── tests/                          # 267 tests: fs_tools, chunking/access, retrieval, qa_engine,
-│                                   #   evals, api, infra static checks, original end-to-end suite
+├── tests/                          # 278 tests: fs_tools, chunking/access, retrieval, qa_engine,
+│                                   #   evals, api, infra static checks, extra data and demos, end-to-end suite
 ├── fs_tools.py                     # Safe filesystem document discovery and format-aware parsers
 ├── rag_pipeline.py                 # Part A: ingestion, structural chunking, metadata/RBAC, hybrid search
 ├── qa_engine.py                    # Part B: cited Q&A, refusal guards, OpenAI/local synthesis, tracing
@@ -90,7 +92,7 @@ pip install -r requirements.txt
 
 ### 2. Ingest Company Documents
 
-Generate (or verify) the 24-document dataset and build the persistent ChromaDB + BM25 hybrid index:
+Generate (or verify) the 34-document dataset and build the persistent ChromaDB + BM25 hybrid index:
 
 ```bash
 python scripts/generate_dataset.py
@@ -181,7 +183,7 @@ The two-phase apply exists because the app needs an image from the registry that
 
 ## Testing & CI Evaluation Suite
 
-Run all 267 tests (offline, no Azure or API keys needed):
+Run all 278 tests (offline, no Azure or API keys needed):
 
 ```bash
 pytest -v
@@ -196,7 +198,7 @@ Run the full 34-question evaluation suite with strict CI gates (exits non-zero i
 python evals/run_evals.py --docs data/documents --dataset evals/eval_dataset.json --thresholds evals/thresholds.json --strict
 ```
 
-### Observed Performance Metrics (`structural` + `hybrid` RRF, `K=5`, 34 eval questions)
+### Observed Performance Metrics (`structural` + `hybrid` RRF, `K=5`, 55 eval questions)
 
 | Metric | Measured Value | CI Threshold | Status |
 | --- | --- | --- | --- |
@@ -206,21 +208,21 @@ python evals/run_evals.py --docs data/documents --dataset evals/eval_dataset.jso
 | Citation Accuracy | 1.0000 | >= 0.98 | PASS |
 | Faithfulness | 1.0000 | >= 0.95 | PASS |
 | Permission Leak Rate | 0.0000 (0 leaks) | == 0.00 | PASS |
-| End-to-End Latency (p50 / p95) | 268.3 ms / 488.5 ms | p95 <= 2000 ms | PASS |
+| End-to-End Latency (p50 / p95) | 135.1 ms / 277.0 ms | p95 <= 2000 ms | PASS |
 
 ### Per-Stage Latency Breakdown (ms)
 
 | Stage | p50 (ms) | p95 (ms) |
 | --- | ---: | ---: |
-| `embed_query_ms` | 16.99 | 32.86 |
-| `semantic_search_ms` | 5.38 | 6.70 |
-| `bm25_search_ms` | 0.54 | 0.88 |
-| `fusion_ms` | 0.05 | 0.07 |
+| `embed_query_ms` | 8.95 | 11.56 |
+| `semantic_search_ms` | 2.77 | 3.56 |
+| `bm25_search_ms` | 0.30 | 0.50 |
+| `fusion_ms` | 0.03 | 0.05 |
 | `rerank_ms` | 0.00 | 0.00 |
-| `total_retrieval_ms` | 23.33 | 39.12 |
-| `prompt_build_ms` | 0.02 | 0.02 |
-| `generation_ms` | 245.88 | 445.31 |
-| `total_ms` | 268.27 | 488.46 |
+| `total_retrieval_ms` | 12.21 | 15.20 |
+| `prompt_build_ms` | 0.01 | 0.01 |
+| `generation_ms` | 123.02 | 264.78 |
+| `total_ms` | 135.07 | 277.03 |
 
 ---
 
@@ -239,7 +241,8 @@ See [notebooks/experiments.ipynb](notebooks/experiments.ipynb) for the executed 
 Run everything in one go with the scripted demo (details in [docs/demo.md](docs/demo.md)):
 
 ```bash
-python demo.py            # press Enter between scenes; add --auto to skip pauses
+python demo1.py           # happy path; press Enter between scenes, add --auto to skip pauses
+python demo2.py           # failure cases for the same four use cases
 ```
 
 Or run the steps by hand:

@@ -1,12 +1,16 @@
-"""Generate the 24-document synthetic company corpus across PDF, DOCX, MD, and TXT formats."""
+"""Generate the 34-document synthetic company corpus across PDF, DOCX, MD, and TXT formats."""
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from docx import Document as DocxDocument
+from extra_corpus import get_extra_corpus_definitions
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -165,6 +169,10 @@ def _write_pdf(path: Path, title: str, sections: list[dict[str, Any]]) -> None:
 
 
 def get_corpus_definitions() -> list[dict[str, Any]]:
+    return _core_corpus_definitions() + get_extra_corpus_definitions(ALL_ROLES, STAFF_ROLES)
+
+
+def _core_corpus_definitions() -> list[dict[str, Any]]:
     return [
         # ---------------- HR (5 docs) ----------------
         {

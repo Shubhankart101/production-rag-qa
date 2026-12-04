@@ -1,0 +1,7 @@
+Vendor Security Review Standard
+===============================
+
+Review Requirements
+-------------------
+
+Vendors that process Confidential data must hold a current SOC 2 Type II report. Security reviews take 10 business days and are renewed every 12 months.

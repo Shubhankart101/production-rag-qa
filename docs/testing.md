@@ -1,6 +1,6 @@
 # Testing
 
-**267 tests** across 8 files. All run offline: the embedding model is cached locally and no Azure access or API keys are needed.
+**278 tests** across 9 files. All run offline: the embedding model is cached locally and no Azure access or API keys are needed.
 
 ```powershell
 python -m pytest                            # everything
@@ -21,6 +21,7 @@ python evals/run_evals.py --strict          # quality + zero-leak gate (separate
 | [test_api.py](../tests/test_api.py) | HTTP contract | lazy single engine build; payload validation (7 invalid cases); API key; trace endpoint off by default; malformed trace IDs never reach the filesystem |
 | [test_infra_static.py](../tests/test_infra_static.py) | Terraform, workflows, Dockerfile | see below |
 | [test_rag_system.py](../tests/test_rag_system.py) | Original end-to-end tests | including the PDF table regression test |
+| [test_extra_data.py](../tests/test_extra_data.py) | Extra corpus, merged eval set, demos | 34 documents in one folder; manifest reproducible; all four formats; missing rules default to restricted/exec; 55 unique eval cases (33/14/8); full suite passes the gate with 0 leaks; `demo1.py` and `demo2.py` run end to end |
 
 ## Infrastructure static tests
 

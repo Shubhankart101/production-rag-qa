@@ -2,13 +2,13 @@
 
 ## Dataset
 
-[evals/eval_dataset.json](../evals/eval_dataset.json) holds 34 questions:
+[evals/eval_dataset.json](../evals/eval_dataset.json) holds 55 questions:
 
 | Type | Count | Purpose |
 | --- | ---: | --- |
-| Answerable | 21 | Correct answer and correct citation |
-| Permission traps | 8 | A restricted document would answer it; the caller must not see it |
-| Unanswerable | 5 | Must be refused |
+| Answerable | 33 | Correct answer and correct citation |
+| Permission traps | 14 | A restricted document would answer it; the caller must not see it |
+| Unanswerable | 8 | Must be refused |
 
 Each case has `id`, `question`, `user_role` and the expectations needed for its type (expected doc IDs, required terms, `restricted_doc_ids`, `forbidden_terms`).
 
