@@ -1,6 +1,6 @@
 # Testing
 
-**278 tests** across 9 files. All run offline: the embedding model is cached locally and no Azure access or API keys are needed.
+**279 tests** across 9 files. All run offline: the embedding model is cached locally and no Azure access or API keys are needed.
 
 ```powershell
 python -m pytest                            # everything

@@ -102,3 +102,10 @@ def test_demo_scripts_run(script: str, expected: list[str]) -> None:
     assert proc.returncode == 0, proc.stderr[-800:]
     for text in expected:
         assert text in proc.stdout, text
+
+
+def test_generate_dataset_cli(tmp_path: Path) -> None:
+    from scripts.generate_dataset import main
+
+    assert main(["--output-dir", str(tmp_path)]) == 0
+    assert (tmp_path / "manifest.json").is_file()

@@ -59,7 +59,7 @@ def ensure_index() -> RAGPipeline:
     if not index_is_current():
         banner("Building index (first run or corpus changed)")
         if not DOCS_DIR.is_dir():
-            subprocess.run([sys.executable, str(ROOT / "scripts" / "generate_dataset.py")], check=True)
+            subprocess.run([sys.executable, "-m", "scripts.generate_dataset"], cwd=ROOT, check=True)
         stats = pipeline.ingest(DOCS_DIR)
         print(json.dumps(stats, indent=2, default=str))
     return pipeline

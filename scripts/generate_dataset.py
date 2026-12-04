@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import json
-import sys
+import logging
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 from docx import Document as DocxDocument
-from extra_corpus import get_extra_corpus_definitions
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from scripts.cli import build_parser, configure_logging
+from scripts.extra_corpus import get_extra_corpus_definitions
+
+logger = logging.getLogger(__name__)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DOCS_DIR = ROOT_DIR / "data" / "documents"
@@ -44,6 +47,7 @@ STAFF_ROLES = [
 
 
 def _write_markdown_or_txt(path: Path, title: str, sections: list[dict[str, Any]], is_markdown: bool) -> None:
+    """Render sections as Markdown (``#`` headings, pipe tables) or plain text."""
     lines: list[str] = []
     if is_markdown:
         lines.append(f"# {title}\n")
@@ -85,6 +89,7 @@ def _write_markdown_or_txt(path: Path, title: str, sections: list[dict[str, Any]
 
 
 def _write_docx(path: Path, title: str, sections: list[dict[str, Any]]) -> None:
+    """Render sections as a Word document with headings and tables."""
     doc = DocxDocument()
     doc.add_heading(title, level=1)
 
@@ -112,23 +117,16 @@ def _write_docx(path: Path, title: str, sections: list[dict[str, Any]]) -> None:
 
 
 def _write_pdf(path: Path, title: str, sections: list[dict[str, Any]]) -> None:
+    """Render sections as a PDF with headings, paragraphs and tables."""
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        "DocTitle", parent=styles["Heading1"], fontSize=16, spaceAfter=10
-    )
-    h2_style = ParagraphStyle(
-        "SectionH2", parent=styles["Heading2"], fontSize=12, spaceBefore=10, spaceAfter=4
-    )
-    h3_style = ParagraphStyle(
-        "SectionH3", parent=styles["Heading3"], fontSize=10.5, spaceBefore=8, spaceAfter=3
-    )
-    body_style = ParagraphStyle(
-        "Body", parent=styles["BodyText"], fontSize=9.5, leading=13, spaceAfter=6
-    )
+    title_style = ParagraphStyle("DocTitle", parent=styles["Heading1"], fontSize=16, spaceAfter=10)
+    h2_style = ParagraphStyle("SectionH2", parent=styles["Heading2"], fontSize=12, spaceBefore=10, spaceAfter=4)
+    h3_style = ParagraphStyle("SectionH3", parent=styles["Heading3"], fontSize=10.5, spaceBefore=8, spaceAfter=3)
+    body_style = ParagraphStyle("Body", parent=styles["BodyText"], fontSize=9.5, leading=13, spaceAfter=6)
 
     story: list[Any] = [Paragraph(f"# {title}", title_style), Spacer(1, 6)]
 
-    for idx, sec in enumerate(sections, start=1):
+    for sec in sections:
         level = sec.get("level", 2)
         prefix = "##" if level <= 2 else "###"
         style = h2_style if level <= 2 else h3_style
@@ -169,10 +167,12 @@ def _write_pdf(path: Path, title: str, sections: list[dict[str, Any]]) -> None:
 
 
 def get_corpus_definitions() -> list[dict[str, Any]]:
+    """Return all 34 document definitions (core plus extra)."""
     return _core_corpus_definitions() + get_extra_corpus_definitions(ALL_ROLES, STAFF_ROLES)
 
 
 def _core_corpus_definitions() -> list[dict[str, Any]]:
+    """Return the original 24 document definitions."""
     return [
         # ---------------- HR (5 docs) ----------------
         {
@@ -946,6 +946,7 @@ def _core_corpus_definitions() -> list[dict[str, Any]]:
 
 
 def generate_dataset(output_dir: Path = DOCS_DIR) -> Path:
+    """Write every corpus document plus ``manifest.json`` into ``output_dir`` and return the manifest path."""
     output_dir.mkdir(parents=True, exist_ok=True)
     corpus = get_corpus_definitions()
     manifest: list[dict[str, Any]] = []
@@ -981,6 +982,16 @@ def generate_dataset(output_dir: Path = DOCS_DIR) -> Path:
     return manifest_path
 
 
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entry point: ``python -m scripts.generate_dataset [--output-dir DIR]``."""
+    parser = build_parser("Generate the synthetic company corpus and its manifest.")
+    parser.add_argument("--output-dir", type=Path, default=DOCS_DIR, help="target folder (default: data/documents)")
+    args = parser.parse_args(argv)
+    configure_logging(args.verbose)
+    manifest_file = generate_dataset(args.output_dir)
+    logger.info("Generated %d documents and manifest at %s", len(get_corpus_definitions()), manifest_file)
+    return 0
+
+
 if __name__ == "__main__":
-    manifest_file = generate_dataset()
-    print(f"Generated {len(get_corpus_definitions())} documents and manifest at {manifest_file}")
+    raise SystemExit(main())

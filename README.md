@@ -10,7 +10,7 @@ A production-grade, permission-aware Retrieval-Augmented Generation (RAG) Q&A sy
 - FastAPI service and Docker image
 - Modular Terraform for Azure (Container Apps, ACR, Key Vault, Storage, Log Analytics, alerts)
 - GitHub Actions: eval gate, Terraform CI/plan/apply with approvals, app build and rollout via OIDC
-- 278 automated tests plus a 55-question evaluation suite over 34 documents
+- 279 automated tests plus a 55-question evaluation suite over 34 documents
 
 ## Documentation
 
@@ -58,12 +58,13 @@ production-rag-qa/
 │   ├── run_evals.py                # Evaluation runner + Markdown/JSON reporting
 │   └── results/                    # Generated eval artifacts (metrics_summary.md, traces/)
 ├── notebooks/
-│   └── experiments.ipynb           # Chunking, retrieval, reranking, and failure-analysis notebook
+│   └── 01_experiments.ipynb        # Chunking, retrieval, reranking, and failure-analysis notebook
 ├── scripts/
+│   ├── cli.py                      # Shared argparse/logging helpers for the scripts
 │   ├── generate_dataset.py         # Reproducible 34-document corpus generator
 │   ├── extra_corpus.py             # Definitions of the 10 additional documents
 │   └── build_notebook.py           # Reproducible notebook builder
-├── tests/                          # 278 tests: fs_tools, chunking/access, retrieval, qa_engine,
+├── tests/                          # 279 tests: fs_tools, chunking/access, retrieval, qa_engine,
 │                                   #   evals, api, infra static checks, extra data and demos, end-to-end suite
 ├── fs_tools.py                     # Safe filesystem document discovery and format-aware parsers
 ├── rag_pipeline.py                 # Part A: ingestion, structural chunking, metadata/RBAC, hybrid search
@@ -95,7 +96,7 @@ pip install -r requirements.txt
 Generate (or verify) the 34-document dataset and build the persistent ChromaDB + BM25 hybrid index:
 
 ```bash
-python scripts/generate_dataset.py
+python -m scripts.generate_dataset
 python rag_pipeline.py --ingest --docs data/documents --persist .rag_index
 ```
 
@@ -183,7 +184,7 @@ The two-phase apply exists because the app needs an image from the registry that
 
 ## Testing & CI Evaluation Suite
 
-Run all 278 tests (offline, no Azure or API keys needed):
+Run all 279 tests (offline, no Azure or API keys needed):
 
 ```bash
 pytest -v
@@ -228,7 +229,7 @@ python evals/run_evals.py --docs data/documents --dataset evals/eval_dataset.jso
 
 ## Experiments Notebook
 
-See [notebooks/experiments.ipynb](notebooks/experiments.ipynb) for the executed experiments comparing:
+See [notebooks/01_experiments.ipynb](notebooks/01_experiments.ipynb) for the executed experiments comparing:
 1. Structure-aware chunking vs. fixed-size chunking (`240` chars / `40` overlap)
 2. Semantic-only vs. Keyword-only (BM25) vs. Hybrid (RRF) search on `Recall@5` & `MRR`
 3. Optional Cross-Encoder reranking (`cross-encoder/ms-marco-MiniLM-L-6-v2`) accuracy vs. latency trade-off
@@ -262,4 +263,4 @@ Or run the steps by hand:
    python evals/run_evals.py --strategy fixed --strict
    ```
    Verify the CLI prints `CI GATE FAILED` and exits with status `1`. You can also demonstrate an RBAC leak regression by inspecting `test_leak_detector_catches_simulated_leak` in `tests/test_rag_system.py`.
-4. **Metrics table:** Show `evals/results/metrics_summary.md` and `notebooks/experiments.ipynb`.
+4. **Metrics table:** Show `evals/results/metrics_summary.md` and `notebooks/01_experiments.ipynb`.

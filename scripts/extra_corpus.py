@@ -6,6 +6,7 @@ from typing import Any
 
 
 def get_extra_corpus_definitions(all_roles: list[str], staff_roles: list[str]) -> list[dict[str, Any]]:
+    """Return the 10 additional document definitions appended to the core corpus."""
     ALL_ROLES, STAFF_ROLES = all_roles, staff_roles
     return [
         {

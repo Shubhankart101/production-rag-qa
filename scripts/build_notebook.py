@@ -1,15 +1,23 @@
-"""Build notebooks/experiments.ipynb programmatically using nbformat."""
+"""Build notebooks/01_experiments.ipynb programmatically using nbformat."""
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Sequence
 from pathlib import Path
+
 import nbformat as nbf
 
+from scripts.cli import build_parser, configure_logging
+
+logger = logging.getLogger(__name__)
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
-NOTEBOOK_PATH = ROOT_DIR / "notebooks" / "experiments.ipynb"
+NOTEBOOK_PATH = ROOT_DIR / "notebooks" / "01_experiments.ipynb"
 
 
-def build_notebook() -> Path:
+def build_notebook(output: Path = NOTEBOOK_PATH) -> Path:
+    """Write the (unexecuted) experiments notebook to ``output`` and return its path."""
     nb = nbf.v4.new_notebook()
     cells = [
         nbf.v4.new_markdown_cell(
@@ -207,8 +215,8 @@ def build_notebook() -> Path:
             "## 4. Failure Found in Our Evals & How We Fixed It\n\n"
             "### Failure Observed: Near-Miss Entity / Temporal Refusal Traps (`unans_01`, `unans_02`)\n"
             "During early evaluation runs, two unanswerable queries scored high positive Cross-Encoder logits and high vector cosine similarity:\n"
-            "- **`unans_01`:** *\"What was Q4 2026 revenue?\"* (`finance_manager`) matched `fin_q3_revenue_report:1` (Cross-Encoder logit `+7.24`, cosine `0.671`) because the document contains `Q3 2026` and `revenue`, causing an unguarded generator to cite Q3 numbers (`$48.6 million`) as the answer for Q4.\n"
-            "- **`unans_02`:** *\"How many days of bereavement leave do employees get?\"* (`employee`) matched `hr_pto_benefits:2` (`+1.82`, cosine `0.451`) because both discuss `leave` and `employees`, falsely returning `16 weeks of 100% paid parental leave`.\n\n"
+            '- **`unans_01`:** *"What was Q4 2026 revenue?"* (`finance_manager`) matched `fin_q3_revenue_report:1` (Cross-Encoder logit `+7.24`, cosine `0.671`) because the document contains `Q3 2026` and `revenue`, causing an unguarded generator to cite Q3 numbers (`$48.6 million`) as the answer for Q4.\n'
+            '- **`unans_02`:** *"How many days of bereavement leave do employees get?"* (`employee`) matched `hr_pto_benefits:2` (`+1.82`, cosine `0.451`) because both discuss `leave` and `employees`, falsely returning `16 weeks of 100% paid parental leave`.\n\n'
             "### Secondary Failure Observed: Wrapped PDF Prose Split (`ans_09`)\n"
             "In `fin_q3_revenue_report.pdf`, `pypdf` extracted a sentence wrapping across lines (`...growth. Annual Recurring\\nRevenue (ARR)...`). Our initial `_is_pdf_table_line()` heuristic misclassified line 1 as a table row, producing a clipped fragment (`Annual Recurring [1].`) that failed faithfulness verification.\n\n"
             "### How We Fixed Both\n"
@@ -230,11 +238,9 @@ def build_notebook() -> Path:
             "]:\n"
             "    out = fixed_engine.answer_question(q, user_role=role)\n"
             "    print(f'[{role:15s}] grounded={str(out[\"grounded\"]):5s} | Q={q}')\n"
-            "    print(f'   -> {out[\"answer\"]} (cites={[c[\"chunk_id\"] for c in out[\"citations\"]]})')"
+            '    print(f\'   -> {out["answer"]} (cites={[c["chunk_id"] for c in out["citations"]]})\')'
         ),
-        nbf.v4.new_markdown_cell(
-            "## 5. Final Production Performance & Safety Metrics Table"
-        ),
+        nbf.v4.new_markdown_cell("## 5. Final Production Performance & Safety Metrics Table"),
         nbf.v4.new_code_cell(
             "m = res_hyb['metrics']\n"
             "lat = m['latency_ms']\n"
@@ -263,11 +269,41 @@ def build_notebook() -> Path:
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
         "language_info": {"name": "python", "version": "3.12"},
     }
-    NOTEBOOK_PATH.parent.mkdir(parents=True, exist_ok=True)
-    nbf.write(nb, str(NOTEBOOK_PATH))
-    return NOTEBOOK_PATH
+    output.parent.mkdir(parents=True, exist_ok=True)
+    nbf.write(nb, str(output))
+    return output
+
+
+def execute_notebook(path: Path, timeout: int = 1800) -> None:
+    """Run every cell in place (run from the notebooks folder) and normalise metadata for clean diffs."""
+    from nbclient import NotebookClient
+
+    nb = nbf.read(str(path), as_version=4)
+    NotebookClient(
+        nb, timeout=timeout, kernel_name="python3", resources={"metadata": {"path": str(path.parent)}}
+    ).execute()
+    for cell in nb.cells:
+        cell.metadata = {}
+        if cell.cell_type == "code":
+            cell.execution_count = None
+            for out in cell.get("outputs", []):
+                out.pop("execution_count", None)
+    nbf.write(nb, str(path))
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entry point: ``python -m scripts.build_notebook [--output PATH] [--execute]``."""
+    parser = build_parser("Build the experiments notebook.")
+    parser.add_argument("--output", type=Path, default=NOTEBOOK_PATH, help="notebook path to write")
+    parser.add_argument("--execute", action="store_true", help="execute all cells and store the outputs")
+    args = parser.parse_args(argv)
+    configure_logging(args.verbose)
+    out = build_notebook(args.output)
+    if args.execute:
+        execute_notebook(out)
+    logger.info("Wrote notebook to %s", out)
+    return 0
 
 
 if __name__ == "__main__":
-    out = build_notebook()
-    print(f"Wrote notebook to {out}")
+    raise SystemExit(main())
