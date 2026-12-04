@@ -13,6 +13,7 @@
 | [cicd.md](cicd.md) | GitHub Actions pipelines, required secrets, OIDC setup |
 | [deployment-runbook.md](deployment-runbook.md) | Step-by-step first deploy, updates, rollback, teardown |
 | [testing.md](testing.md) | Test layout, how to run, what each suite proves |
+| [demo.md](demo.md) | `demo.py` scenes for the walkthrough video |
 | [troubleshooting.md](troubleshooting.md) | Symptoms, causes and fixes |
 
 Start with [architecture.md](architecture.md) for the big picture, or [deployment-runbook.md](deployment-runbook.md) if you want to ship it.

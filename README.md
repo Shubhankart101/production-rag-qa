@@ -27,6 +27,7 @@ A production-grade, permission-aware Retrieval-Augmented Generation (RAG) Q&A sy
 | Pipelines and OIDC setup | [docs/cicd.md](docs/cicd.md) |
 | First deploy, updates, rollback | [docs/deployment-runbook.md](docs/deployment-runbook.md) |
 | Test suites | [docs/testing.md](docs/testing.md) |
+| Demo script for the video | [docs/demo.md](docs/demo.md) |
 | Common problems | [docs/troubleshooting.md](docs/troubleshooting.md) |
 
 ---
@@ -47,6 +48,7 @@ production-rag-qa/
 │   └── modules/                    # networking, monitoring, storage, acr, keyvault, container_app, alerts
 ├── docs/                           # detailed documentation (see table above)
 ├── api.py                          # FastAPI service
+├── demo.py                         # Scripted demo for the walkthrough video
 ├── Dockerfile  .dockerignore
 ├── data/documents/                 # 24 corporate docs (PDF, DOCX, MD, TXT) + manifest.json
 ├── evals/
@@ -233,6 +235,14 @@ See [notebooks/experiments.ipynb](notebooks/experiments.ipynb) for the executed 
 ---
 
 ## Demo Walkthrough Checklist (for 3–4 Minute Demo Video)
+
+Run everything in one go with the scripted demo (details in [docs/demo.md](docs/demo.md)):
+
+```bash
+python demo.py            # press Enter between scenes; add --auto to skip pauses
+```
+
+Or run the steps by hand:
 
 1. **Role contrast (`intern` vs. `finance_manager`):**
    ```bash
